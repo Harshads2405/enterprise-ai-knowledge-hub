@@ -36,6 +36,35 @@ class ContextCompressor:
             if sentence.strip()
         ]
 
+
+    def _is_critical_policy_sentence(self, sentence: str) -> bool:
+        """Identify sentences that may contain mandatory policy requirements."""
+        text = sentence.lower()
+
+        critical_phrases = (
+            "must ",
+            "required to ",
+            "is required to ",
+            "are required to ",
+            "shall ",
+            "mandatory",
+            "must not ",
+            "may not ",
+            "prohibited",
+            "not permitted",
+            "approval",
+            "approved by",
+            "submit ",
+            "submitted ",
+            "deadline",
+            "within ",
+            "at least ",
+            "no later than",
+        )
+
+        return any(phrase in text for phrase in critical_phrases)
+
+
     def _score_sentences(
         self,
         query_embedding: List[float],
@@ -98,15 +127,36 @@ class ContextCompressor:
             relevant_sentences = [
                 item
                 for item in scored_sentences
-                if item[2] >= self.similarity_threshold
+                if (
+                    item[2] >= self.similarity_threshold
+                    or self._is_critical_policy_sentence(item[1])
+                )
             ]
 
-            relevant_sentences.sort(
+            critical_sentences = [
+                item
+                for item in relevant_sentences
+                if self._is_critical_policy_sentence(item[1])
+            ]
+
+            non_critical_sentences = [
+                item
+                for item in relevant_sentences
+                if not self._is_critical_policy_sentence(item[1])
+            ]
+
+            critical_sentences.sort(
+                key=lambda item: item[2],
+                reverse=True,
+            )
+            non_critical_sentences.sort(
                 key=lambda item: item[2],
                 reverse=True,
             )
 
-            selected = relevant_sentences[: self.max_sentences]
+            selected = (
+                critical_sentences + non_critical_sentences
+            )[: self.max_sentences]
 
             selected.sort(key=lambda item: item[0])
 

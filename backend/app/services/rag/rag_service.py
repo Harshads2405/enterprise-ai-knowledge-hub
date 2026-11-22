@@ -58,6 +58,7 @@ from app.services.ambiguity.clarification_resolver import (
     clarification_resolver,
 )
 from app.services.rag.citation_validator import citation_validator
+from app.services.rag.policy_modality_validator import policy_modality_validator
 from app.core.config import settings
 from app.services.langchain.generation import (
     langchain_generation_service,
@@ -328,6 +329,17 @@ class RAGService:
                 "I couldn't safely verify the source citations for this answer. "
                 "Please try the question again."
             )
+        else:
+            policy_validation = policy_modality_validator.validate(
+                answer=answer,
+                results=results,
+            )
+
+            if not policy_validation.is_valid:
+                answer = (
+                    "I couldn't safely verify the policy requirements "
+                    "in this answer. Please try the question again."
+                )
 
         citations = citation_builder.build(results)
 
