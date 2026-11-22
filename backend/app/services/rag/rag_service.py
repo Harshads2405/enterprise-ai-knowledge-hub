@@ -321,7 +321,7 @@ class RAGService:
 
         citation_validation = citation_validator.validate(
             answer=answer,
-            results=results,
+            results=compressed_results,
         )
 
         if not citation_validation.is_valid:
@@ -332,7 +332,7 @@ class RAGService:
         else:
             policy_validation = policy_modality_validator.validate(
                 answer=answer,
-                results=results,
+                results=compressed_results,
             )
 
             if not policy_validation.is_valid:
@@ -341,7 +341,7 @@ class RAGService:
                     "in this answer. Please try the question again."
                 )
 
-        citations = citation_builder.build(results)
+        citations = citation_builder.build(compressed_results)
 
         return RAGResponse(
             answer=answer,

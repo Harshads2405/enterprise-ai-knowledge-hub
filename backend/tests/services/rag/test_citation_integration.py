@@ -1,5 +1,6 @@
 
 from unittest.mock import patch
+import importlib
 
 from app.services.rag.rag_service import rag_service
 from app.services.llm.llm_metrics import LLMRequestMetrics
@@ -64,3 +65,157 @@ def test_policy_modality_violation_triggers_safe_fallback():
 
     assert result.should_clarify is False
     assert len(result.sources) == 3
+
+def test_rejects_citation_to_chunk_removed_by_compression(monkeypatch):
+    from types import SimpleNamespace
+
+    rag_module = importlib.import_module(
+    "app.services.rag.rag_service"
+    )
+
+    def make_result(chunk_id, content):
+        chunk = SimpleNamespace(
+            id=chunk_id,
+            document_id=42,
+            chunk_index=chunk_id,
+            chunk_metadata={},
+            content=content,
+            document=SimpleNamespace(
+                source_name="policy.pdf",
+            ),
+        )
+
+        return SimpleNamespace(
+            chunk=chunk,
+            retrieval_score=0.9,
+            reranker_score=None,
+            compressed_content=content,
+        )
+
+    first = make_result(
+        1,
+        "Employees must submit travel receipts.",
+    )
+    second = make_result(
+        2,
+        "Employees must obtain manager approval.",
+    )
+
+    monkeypatch.setattr(
+        rag_module.rag_service,
+        "retrieve",
+        lambda **kwargs: [first, second],
+    )
+
+    monkeypatch.setattr(
+        rag_module.context_compressor,
+        "compress",
+        lambda **kwargs: [second],
+    )
+
+    monkeypatch.setattr(
+        rag_module.ambiguity_detector,
+        "has_explicit_topic",
+        lambda query: True,
+    )
+
+    monkeypatch.setattr(
+        rag_module.ambiguity_analysis_service,
+        "analyze",
+        lambda **kwargs: SimpleNamespace(
+            is_ambiguous=False,
+        ),
+    )
+
+    monkeypatch.setattr(
+        rag_module.langchain_generation_service,
+        "generate_from_prompt",
+        lambda **kwargs: (
+            "Employees must obtain manager approval. [Source 2]"
+        ),
+    )
+
+    result = rag_module.rag_service.generate(
+        "What approval is required?",
+        organization_id=9,
+        limit=2,
+    )
+
+    assert result.answer == (
+        "I couldn't safely verify the source citations for this answer. "
+        "Please try the question again."
+    )
+
+def test_accepts_citation_to_retained_chunk_after_compression(monkeypatch):
+    from types import SimpleNamespace
+
+    import importlib
+
+    rag_module = importlib.import_module(
+        "app.services.rag.rag_service"
+    )
+
+    def make_result(chunk_id, content):
+        chunk = SimpleNamespace(
+            id=chunk_id,
+            document_id=42,
+            chunk_index=chunk_id,
+            chunk_metadata={},
+            content=content,
+            document=SimpleNamespace(source_name="policy.pdf"),
+        )
+
+        return SimpleNamespace(
+            chunk=chunk,
+            retrieval_score=0.9,
+            reranker_score=None,
+            compressed_content=content,
+        )
+
+    removed = make_result(
+        1,
+        "Employees should consider submitting travel receipts.",
+    )
+    retained = make_result(
+        2,
+        "Employees must obtain manager approval.",
+    )
+
+    monkeypatch.setattr(
+        rag_module.rag_service,
+        "retrieve",
+        lambda **kwargs: [removed, retained],
+    )
+    monkeypatch.setattr(
+        rag_module.context_compressor,
+        "compress",
+        lambda **kwargs: [retained],
+    )
+    monkeypatch.setattr(
+        rag_module.ambiguity_detector,
+        "has_explicit_topic",
+        lambda query: True,
+    )
+    monkeypatch.setattr(
+        rag_module.ambiguity_analysis_service,
+        "analyze",
+        lambda **kwargs: SimpleNamespace(is_ambiguous=False),
+    )
+    monkeypatch.setattr(
+        rag_module.langchain_generation_service,
+        "generate_from_prompt",
+        lambda **kwargs: (
+            "Employees must obtain manager approval. [Source 1]"
+        ),
+    )
+
+    result = rag_module.rag_service.generate(
+        "What approval is required?",
+        organization_id=9,
+        limit=2,
+    )
+
+    assert result.answer == (
+        "Employees must obtain manager approval. [Source 1]"
+    )
+    assert len(result.sources) == 1
