@@ -118,3 +118,195 @@ def test_rejects_unsupported_mandatory_claim_with_citation():
 
     assert result.is_valid is False
     assert result.violations
+
+
+def test_rejects_may_strengthened_to_must():
+    validator = PolicyModalityValidator()
+    results = [
+        make_result(
+            "Employees may request remote work "
+            "with manager approval."
+        )
+    ]
+
+    result = validator.validate(
+        "Employees must request remote work "
+        "with manager approval. [Source 1]",
+        results,
+    )
+
+    assert result.is_valid is False
+    assert result.violations
+
+
+def test_rejects_can_strengthened_to_must():
+    validator = PolicyModalityValidator()
+    results = [
+        make_result(
+            "Employees can request reimbursement "
+            "for approved travel expenses."
+        )
+    ]
+
+    result = validator.validate(
+        "Employees must request reimbursement "
+        "for approved travel expenses. [Source 1]",
+        results,
+    )
+
+    assert result.is_valid is False
+    assert result.violations
+
+
+def test_rejects_mandatory_claim_when_all_cited_sources_are_permissions():
+    validator = PolicyModalityValidator()
+
+    results = [
+        make_result(
+            "Employees may request remote work "
+            "with manager approval."
+        ),
+        make_result(
+            "Employees can request remote work "
+            "with manager approval."
+        ),
+    ]
+
+    result = validator.validate(
+        "Employees must request remote work "
+        "with manager approval. [Source 1] [Source 2]",
+        results,
+    )
+
+    assert result.is_valid is False
+    assert result.violations
+
+
+def test_accepts_mandatory_claim_when_one_cited_source_supports_it():
+    validator = PolicyModalityValidator()
+
+    results = [
+        make_result(
+            "Employees may request remote work "
+            "with manager approval."
+        ),
+        make_result(
+            "Employees must request remote work "
+            "with manager approval."
+        ),
+    ]
+
+    result = validator.validate(
+        "Employees must request remote work "
+        "with manager approval. [Source 1] [Source 2]",
+        results,
+    )
+
+    assert result.is_valid is True
+    assert result.violations == []
+
+
+def test_rejects_mandatory_claim_when_citation_has_no_matching_source():
+    validator = PolicyModalityValidator()
+
+    results = [
+        make_result(
+            "Employees may request remote work "
+            "with manager approval."
+        )
+    ]
+
+    result = validator.validate(
+        "Employees must submit annual compliance "
+        "certification. [Source 1]",
+        results,
+    )
+
+    assert result.is_valid is False
+    assert result.violations
+
+
+def test_rejects_mandatory_claim_with_unrelated_citation():
+    validator = PolicyModalityValidator()
+
+    results = [
+        make_result(
+            "Employees must submit travel receipts "
+            "within thirty days."
+        )
+    ]
+
+    result = validator.validate(
+        "Employees must obtain security clearance "
+        "before accessing confidential systems. [Source 1]",
+        results,
+    )
+
+    assert result.is_valid is False
+    assert result.violations
+
+
+def test_rejects_mandatory_claim_when_strongest_match_is_recommendation():
+    validator = PolicyModalityValidator()
+
+    results = [
+        make_result(
+            "Employees should obtain manager approval "
+            "before working remotely. "
+            "Remote work requests must be submitted "
+            "through the approved request process."
+        )
+    ]
+
+    result = validator.validate(
+        "Employees must obtain manager approval "
+        "before working remotely. [Source 1]",
+        results,
+    )
+
+    assert result.is_valid is False
+    assert result.violations
+
+
+def test_rejects_mandatory_claim_when_unrelated_requirement_has_higher_overlap():
+    validator = PolicyModalityValidator()
+
+    results = [
+        make_result(
+            "Expense claims should include valid receipts "
+            "and supporting documentation. "
+            "Employees must submit travel expense claims "
+            "after completing a business trip."
+        )
+    ]
+
+    result = validator.validate(
+        "Expense claims must include valid receipts "
+        "and supporting documentation. [Source 1]",
+        results,
+    )
+
+    assert result.is_valid is False
+    assert result.violations
+
+
+def test_accepts_mandatory_claim_when_matching_requirement_is_supported():
+    validator = PolicyModalityValidator()
+
+    results = [
+        make_result(
+            "Employees should obtain manager approval "
+            "before working remotely. "
+            "Employees must obtain manager approval "
+            "before accessing restricted systems."
+        )
+    ]
+
+    result = validator.validate(
+        "Employees must obtain manager approval "
+        "before accessing restricted systems. [Source 1]",
+        results,
+    )
+
+    assert result.is_valid is True
+    assert result.violations == []

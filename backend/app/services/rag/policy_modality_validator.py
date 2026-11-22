@@ -37,11 +37,19 @@ class PolicyModalityValidator:
         re.IGNORECASE,
     )
 
+    PERMISSION_PATTERN = re.compile(
+        r"\b(?:may|can)\b",
+        re.IGNORECASE,
+    )
+
     STOP_WORDS: Set[str] = {
         "a", "an", "and", "are", "as", "at", "before",
         "by", "for", "from", "in", "is", "it", "of",
         "on", "or", "that", "the", "their", "this",
         "to", "was", "were", "when", "with",
+        "must", "shall", "should", "may", "can",
+        "required", "requires", "mandatory",
+        "need", "needs", "have", "has",
     }
 
     def _split_sentences(self, text: str) -> List[str]:
@@ -131,6 +139,7 @@ class PolicyModalityValidator:
             )
 
             if not matches:
+                violations.append(statement)
                 continue
 
             strongest_matches = sorted(
@@ -155,8 +164,13 @@ class PolicyModalityValidator:
                 for _, sentence, _ in relevant_matches
             )
 
+            has_permission_support = any(
+                self.PERMISSION_PATTERN.search(sentence)
+                for _, sentence, _ in relevant_matches
+            )
+
             if (
-                has_recommendation_support
+                (has_recommendation_support or has_permission_support)
                 and not has_mandatory_support
             ):
                 violations.append(statement)
@@ -165,6 +179,7 @@ class PolicyModalityValidator:
             is_valid=not violations,
             violations=violations,
         )
+
 
 
 policy_modality_validator = PolicyModalityValidator()
