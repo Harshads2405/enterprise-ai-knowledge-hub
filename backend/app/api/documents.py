@@ -12,6 +12,7 @@ from app.models.document import Document
 from app.models.user import User
 from app.services.document_service import document_service
 from app.services.ingestion.ingestion_service import ingestion_service
+from app.services.ingestion.file_validator import file_validator
 
 
 router = APIRouter(
@@ -59,11 +60,25 @@ def upload_document(
     stored_path = STORAGE_DIR / stored_filename
 
     try:
+        total_size = 0
+        max_file_size = file_validator.MAX_FILE_SIZE_BYTES
+
         with stored_path.open("wb") as destination:
             while True:
-                chunk = file.file.read(1024 * 1024)
+                remaining = max_file_size - total_size
+                chunk = file.file.read(min(1024 * 1024, remaining + 1))
+
                 if not chunk:
                     break
+
+                total_size += len(chunk)
+
+                if total_size > max_file_size:
+                    raise HTTPException(
+                        status_code=413,
+                        detail="File exceeds the maximum allowed size of 10 MB.",
+                    )
+
                 destination.write(chunk)
 
         document_metadata = {
