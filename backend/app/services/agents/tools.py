@@ -1,17 +1,16 @@
-from typing import Any, Dict, List, Optional
+from typing import Annotated, Any, Dict, List, Optional
 from dataclasses import dataclass
 from langchain_core.tools import tool
+from langgraph.prebuilt import InjectedState
 
 from app.services.retrieval.retrieval_pipeline import (
     retrieval_pipeline,
 )
 
-from langgraph.prebuilt import ToolRuntime
-
 @tool
 def search_knowledge_base(
     query: str,
-    runtime: ToolRuntime,
+    runtime: Annotated[Any, InjectedState],
     limit: int = 3,
     department: Optional[str] = None,
     document_type: Optional[str] = None,
@@ -35,7 +34,12 @@ def search_knowledge_base(
             "Knowledge-base search limit must be at least 1."
         )
 
-    organization_id = runtime.state.get("organization_id")
+    runtime_state = (
+        runtime
+        if isinstance(runtime, dict)
+        else getattr(runtime, "state", {})
+    )
+    organization_id = runtime_state.get("organization_id")
 
     if (
         not isinstance(organization_id, int)
