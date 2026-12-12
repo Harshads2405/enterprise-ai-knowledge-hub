@@ -2,8 +2,28 @@
 from unittest.mock import patch
 import importlib
 
+import pytest
+
 from app.services.rag.rag_service import rag_service
 from app.services.llm.llm_metrics import LLMRequestMetrics
+from app.services.query_rewriting.query_rewriter_service import (
+    query_rewriter_service,
+)
+from app.services.multi_query.multi_query_service import multi_query_service
+
+
+@pytest.fixture(autouse=True)
+def deterministic_search_queries(monkeypatch):
+    monkeypatch.setattr(
+        query_rewriter_service,
+        "rewrite",
+        lambda query: query.strip(),
+    )
+    monkeypatch.setattr(
+        multi_query_service,
+        "generate",
+        lambda query, num_queries=3: [query],
+    )
 
 
 def test_invalid_llm_citation_triggers_safe_fallback(monkeypatch):

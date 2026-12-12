@@ -37,8 +37,6 @@ export type ConversationRAGResponse = {
 };
 
 type CreateConversationRequest = {
-  organization_id: number;
-  user_id: number;
   title?: string;
 };
 
@@ -53,7 +51,8 @@ async function requestJson<T>(
   body: unknown,
 ): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
-    method: "POST",
+  method: "POST",
+  credentials: "include",
     headers: {
       "Content-Type": "application/json",
     },
@@ -99,11 +98,12 @@ export async function sendConversationMessage(
 }
 
 export async function getConversations(
-  organizationId: number,
-  userId: number,
 ): Promise<ConversationResponse[]> {
   const response = await fetch(
-    `${API_BASE_URL}/api/v1/conversations?organization_id=${organizationId}&user_id=${userId}`,
+    `${API_BASE_URL}/api/v1/conversations`,
+    {
+      credentials: "include",
+    },
   );
 
   if (!response.ok) {
@@ -130,7 +130,10 @@ export async function getConversation(
 ): Promise<ConversationResponse> {
   const response = await fetch(
     `${API_BASE_URL}/api/v1/conversations/${conversationId}`,
-  );
+  {
+    credentials: "include",
+  },
+);
 
   if (!response.ok) {
     let message = `Request failed with status ${response.status}.`;
@@ -164,7 +167,10 @@ export async function getConversationMessages(
 ): Promise<ConversationMessage[]> {
   const response = await fetch(
     `${API_BASE_URL}/api/v1/conversations/${conversationId}/messages`,
-  );
+  {
+    credentials: "include",
+  },
+);
 
   if (!response.ok) {
     let message = `Request failed with status ${response.status}.`;

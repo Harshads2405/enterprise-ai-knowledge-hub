@@ -1,7 +1,7 @@
 
 import re
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
@@ -19,6 +19,7 @@ router = APIRouter(
 @router.post("/login", response_model=TokenResponse)
 def login(
     request: LoginRequest,
+    response: Response,
     db: Session = Depends(get_db),
 ) -> TokenResponse:
     email = request.email.strip().lower()
@@ -46,6 +47,18 @@ def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    access_token = create_access_token(user.id)
+
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        secure=False,
+        samesite="lax",
+        max_age=1800,
+        path="/",
+    )
+
     return TokenResponse(
-        access_token=create_access_token(user.id),
+        access_token=access_token,
     )

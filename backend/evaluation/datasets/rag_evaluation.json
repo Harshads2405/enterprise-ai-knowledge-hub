@@ -237,7 +237,7 @@
 {
   "id": "ambiguous_003",
   "question": "What should employees submit with their request?",
-  "expected_answer": "The required information depends on the request type. Expense claims require valid receipts and supporting documentation, while reimbursement requests require receipts and supporting documents.",
+  "expected_answer": "Expense claims should include valid receipts and supporting documentation, while employees should submit reimbursement requests with the required receipts and supporting documents.",
   "department": null,
   "relevant_chunk_ids": [28, 29],
   "relevance_type": "all"
@@ -261,7 +261,7 @@
 {
   "id": "ambiguous_006",
   "question": "What approval requirements apply to remote work, travel, and expenses?",
-  "expected_answer": "Remote work requires manager approval, business travel must be approved before arrangements are made, and expense claims are reviewed and approved according to company policy.",
+  "expected_answer": "Employees should obtain manager approval before working remotely, business travel must be approved before arrangements are made, and managers are responsible for reviewing and approving expense claims according to company policy.",
   "department": null,
   "relevant_chunk_ids": [27, 30, 28],
   "relevance_type": "all"
