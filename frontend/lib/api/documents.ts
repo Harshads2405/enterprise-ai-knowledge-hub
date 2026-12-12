@@ -12,8 +12,6 @@ export type DocumentUploadResponse = {
 
 export type UploadDocumentRequest = {
   file: File;
-  organization_id: number;
-  uploaded_by: number;
   department?: string;
   document_type?: string;
   version?: string;
@@ -48,14 +46,6 @@ export async function uploadDocument(
   const formData = new FormData();
 
   formData.append("file", payload.file);
-  formData.append(
-    "organization_id",
-    String(payload.organization_id),
-  );
-  formData.append(
-    "uploaded_by",
-    String(payload.uploaded_by),
-  );
 
   if (payload.department) {
     formData.append("department", payload.department);
@@ -77,6 +67,7 @@ export async function uploadDocument(
     `${API_BASE_URL}/api/v1/documents/upload`,
     {
       method: "POST",
+      credentials: "include",
       body: formData,
     },
   );
@@ -100,20 +91,10 @@ export async function uploadDocument(
   return response.json() as Promise<DocumentUploadResponse>;
 }
 
-export async function getDocuments(
-  organizationId: number,
-  uploadedBy?: number,
-): Promise<DocumentListItem[]> {
-  const params = new URLSearchParams({
-    organization_id: String(organizationId),
-  });
-
-  if (uploadedBy !== undefined) {
-    params.set("uploaded_by", String(uploadedBy));
-  }
-
+export async function getDocuments(): Promise<DocumentListItem[]> {
   const response = await fetch(
-    `${API_BASE_URL}/api/v1/documents?${params.toString()}`,
+    `${API_BASE_URL}/api/v1/documents`,
+    { credentials: "include" },
   );
 
   if (!response.ok) {
@@ -140,6 +121,7 @@ export async function getDocument(
 ): Promise<DocumentDetail> {
   const response = await fetch(
     `${API_BASE_URL}/api/v1/documents/${documentId}`,
+    { credentials: "include" },
   );
 
   if (!response.ok) {

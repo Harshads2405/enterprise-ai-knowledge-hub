@@ -1,4 +1,6 @@
+import threading
 from typing import List
+from typing import Optional
 
 from sentence_transformers import CrossEncoder
 
@@ -10,7 +12,17 @@ class RerankerService:
         self,
         model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2",
     ):
-        self.model = CrossEncoder(model_name)
+        self.model: Optional[CrossEncoder] = None
+        self.model_name = model_name
+        self._model_lock = threading.Lock()
+
+    def _get_model(self) -> CrossEncoder:
+        if self.model is None:
+            with self._model_lock:
+                if self.model is None:
+                    self.model = CrossEncoder(self.model_name)
+
+        return self.model
 
     def rerank(
         self,
@@ -26,7 +38,7 @@ class RerankerService:
             for result in results
         ]
 
-        scores = self.model.predict(pairs)
+        scores = self._get_model().predict(pairs)
 
         for result, score in zip(results, scores):
             result.reranker_score = float(score)

@@ -5,7 +5,6 @@ export type FeedbackRating = "positive" | "negative";
 
 export type CreateFeedbackRequest = {
   message_id: number;
-  user_id: number;
   rating: FeedbackRating;
   comment?: string;
 };
@@ -24,6 +23,7 @@ export async function createFeedback(
 ): Promise<FeedbackResponse> {
   const response = await fetch(`${API_BASE_URL}/api/v1/feedback`, {
     method: "POST",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
     },

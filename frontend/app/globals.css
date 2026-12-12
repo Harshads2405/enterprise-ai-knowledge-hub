@@ -51,6 +51,63 @@ a {
   text-decoration: none;
 }
 
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: min(100%, 420px);
+  display: grid;
+  gap: 12px;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.login-card h1,
+.login-card p {
+  margin: 0;
+}
+
+.login-card label {
+  margin-top: 8px;
+  color: var(--muted-strong);
+  font-size: 14px;
+}
+
+.login-card input {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--foreground);
+  background: var(--surface-soft);
+}
+
+.login-card button {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--foreground);
+  background: var(--accent);
+}
+
+.login-card button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.login-error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--danger-text);
+  background: var(--danger-bg);
+}
+
 /* =========================================================
    Chat Page
    ========================================================= */

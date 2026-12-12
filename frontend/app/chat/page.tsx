@@ -24,9 +24,6 @@ import type {
   Message,
 } from "@/components/chat/types";
 
-const ORGANIZATION_ID = 9;
-const USER_ID = 9;
-
 export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -56,10 +53,7 @@ export default function ChatPage() {
       setIsLoadingConversations(true);
 
       try {
-        const data = await getConversations(
-          ORGANIZATION_ID,
-          USER_ID,
-        );
+        const data = await getConversations();
 
         setConversations(data);
       } catch (err) {
@@ -179,7 +173,6 @@ export default function ChatPage() {
     try {
       await createFeedback({
         message_id: backendMessageId,
-        user_id: USER_ID,
         rating,
       });
 
@@ -253,8 +246,6 @@ export default function ChatPage() {
       if (!activeConversationId) {
         const conversation =
           await createConversation({
-            organization_id: ORGANIZATION_ID,
-            user_id: USER_ID,
             title: content.slice(0, 80),
           });
 
@@ -270,14 +261,6 @@ export default function ChatPage() {
           },
         );
 
-      const updatedConversations =
-        await getConversations(
-          ORGANIZATION_ID,
-          USER_ID,
-        );
-
-      setConversations(updatedConversations);
-
       const assistantMessage: Message = {
         id: `assistant-${response.message_id}`,
         role: "assistant",
@@ -290,6 +273,16 @@ export default function ChatPage() {
         ...current,
         assistantMessage,
       ]);
+
+      try {
+        const updatedConversations = await getConversations();
+        setConversations(updatedConversations);
+      } catch (refreshError) {
+        console.error(
+          "Failed to refresh conversations:",
+          refreshError,
+        );
+      }
     } catch (err) {
       const message =
         err instanceof Error

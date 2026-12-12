@@ -12,9 +12,6 @@ import DocumentUploadForm from "@/components/documents/DocumentUploadForm";
 import DocumentTable from "@/components/documents/DocumentTable";
 import AppShell from "@/components/layout/AppShell";
 
-const ORGANIZATION_ID = 9;
-const USER_ID = 9;
-
 const ALLOWED_EXTENSIONS = [".txt", ".pdf", ".docx"];
 
 export default function DocumentsPage() {
@@ -38,7 +35,7 @@ export default function DocumentsPage() {
     setDocumentsError("");
 
     try {
-      const data = await getDocuments(ORGANIZATION_ID, USER_ID);
+      const data = await getDocuments();
       setDocuments(data);
     } catch (error) {
       setDocumentsError(
@@ -94,8 +91,6 @@ export default function DocumentsPage() {
     try {
       const result = await uploadDocument({
         file,
-        organization_id: ORGANIZATION_ID,
-        uploaded_by: USER_ID,
         department: department || undefined,
         document_type: documentType || undefined,
         version: version || undefined,
