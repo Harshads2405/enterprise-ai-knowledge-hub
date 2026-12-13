@@ -2,6 +2,8 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ??
   "http://127.0.0.1:8000";
 
+import { getAuthHeaders } from "./auth";
+
 export type DocumentUploadResponse = {
   id: number;
   title: string;
@@ -68,6 +70,7 @@ export async function uploadDocument(
     {
       method: "POST",
       credentials: "include",
+      headers: getAuthHeaders(),
       body: formData,
     },
   );
@@ -94,7 +97,7 @@ export async function uploadDocument(
 export async function getDocuments(): Promise<DocumentListItem[]> {
   const response = await fetch(
     `${API_BASE_URL}/api/v1/documents`,
-    { credentials: "include" },
+    { credentials: "include", headers: getAuthHeaders() },
   );
 
   if (!response.ok) {
@@ -121,7 +124,7 @@ export async function getDocument(
 ): Promise<DocumentDetail> {
   const response = await fetch(
     `${API_BASE_URL}/api/v1/documents/${documentId}`,
-    { credentials: "include" },
+    { credentials: "include", headers: getAuthHeaders() },
   );
 
   if (!response.ok) {
