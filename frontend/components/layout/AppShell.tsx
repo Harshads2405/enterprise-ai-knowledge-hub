@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
 
 import Sidebar from "@/components/layout/Sidebar";
 import Icon from "@/components/ui/Icon";
+import { hasValidSession } from "@/lib/api/auth";
 
 type AppShellProps = {
   children: ReactNode;
@@ -12,6 +14,27 @@ type AppShellProps = {
 export default function AppShell({ children }: AppShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sessionChecked, setSessionChecked] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!hasValidSession()) {
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+      return;
+    }
+
+    setSessionChecked(true);
+  }, [pathname, router]);
+
+  if (!sessionChecked) {
+    return (
+      <main className="auth-loading-screen" aria-live="polite">
+        <div className="auth-loading-mark">E</div>
+        <p>Verifying your workspace session...</p>
+      </main>
+    );
+  }
 
   return (
     <div

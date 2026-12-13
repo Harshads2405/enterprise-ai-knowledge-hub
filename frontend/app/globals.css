@@ -139,6 +139,34 @@ a {
   background: var(--danger-bg);
 }
 
+.auth-loading-screen {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  align-content: center;
+  gap: 14px;
+  background: var(--background);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.auth-loading-screen p {
+  margin: 0;
+}
+
+.auth-loading-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  color: white;
+  font-size: 19px;
+  font-weight: 800;
+  box-shadow: 0 10px 28px rgb(99 102 241 / 0.25);
+}
+
 /* =========================================================
    Chat Page
    ========================================================= */

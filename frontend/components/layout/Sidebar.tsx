@@ -3,6 +3,7 @@
 import SidebarNav from "@/components/layout/SidebarNav";
 import { useRouter } from "next/navigation";
 import Icon from "@/components/ui/Icon";
+import { clearSession } from "@/lib/api/auth";
 
 type SidebarProps = {
   collapsed: boolean;
@@ -18,8 +19,7 @@ export default function Sidebar({
   const router = useRouter();
 
   function handleLogout() {
-    window.sessionStorage.removeItem("access_token");
-    document.cookie = "access_token=; Max-Age=0; path=/";
+    clearSession();
     router.push("/login");
   }
 

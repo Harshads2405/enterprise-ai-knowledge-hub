@@ -15,6 +15,43 @@ export function getAuthHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+export function clearSession(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  window.sessionStorage.removeItem("access_token");
+  document.cookie = "access_token=; Max-Age=0; path=/";
+}
+
+export function hasValidSession(): boolean {
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  const token = window.sessionStorage.getItem("access_token");
+
+  if (!token) {
+    return false;
+  }
+
+  try {
+    const payload = JSON.parse(window.atob(token.split(".")[1])) as {
+      exp?: number;
+    };
+
+    if (payload.exp && payload.exp * 1000 <= Date.now()) {
+      clearSession();
+      return false;
+    }
+
+    return true;
+  } catch {
+    clearSession();
+    return false;
+  }
+}
+
 export async function login(payload: LoginRequest): Promise<void> {
   const response = await fetch(`${API_BASE_URL}/api/v1/auth/login`, {
     method: "POST",
