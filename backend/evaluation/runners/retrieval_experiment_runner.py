@@ -7,7 +7,7 @@ from typing import Dict, List, Optional
 
 from app.services.embeddings.embedding_service import embedding_service
 from app.services.retrieval.vector_search import vector_search
-from app.services.reranking.reranker_service import reranker_service
+from app.services.retrieval.reranker_service import reranker_service
 from app.core.config import get_evaluation_organization_id
 
 

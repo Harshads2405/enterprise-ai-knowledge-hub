@@ -5,7 +5,7 @@ from app.services.embeddings.embedding_service import embedding_service
 from app.core.organization import validate_organization_id
 from app.services.retrieval.vector_search import vector_search
 from app.services.retrieval.retrieval_result import RetrievalResult
-from app.services.reranking.reranker_service import reranker_service
+from app.services.retrieval.reranker_service import reranker_service
 
 
 class RetrievalPipeline:
