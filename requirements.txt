@@ -5,6 +5,7 @@ pydantic
 pydantic-settings
 sqlalchemy
 psycopg[binary]
+pgvector==0.3.6
 alembic
 python-multipart
 httpx
@@ -15,20 +16,32 @@ passlib[bcrypt]
 bcrypt==4.0.1
 
 # AI / RAG
-langchain
-langchain-community
-langchain-core
-langgraph
-sentence-transformers
-transformers
-torch
+langchain==0.2.17
+langchain-community==0.2.19
+langchain-core==0.2.43
+langgraph==0.4.5
+langgraph-prebuilt==0.1.8
+langgraph-sdk==0.1.74
+langchain-openai==0.1.25
+groq==0.33.0
+sentence-transformers==3.2.1
+transformers==4.46.3
+einops
+torch==2.4.1
+numpy==1.26.4
+datasets==3.1.0
+pyarrow==17.0.0
+dill==0.3.8
+fsspec[http]==2024.9.0
+multiprocess==0.70.16
+xxhash==3.5.0
 
 # Document processing
 pypdf
 python-docx
 beautifulsoup4
 markdown
-pandas
+pandas==2.0.3
 
 # Retrieval / ranking
 rank-bm25
@@ -44,7 +57,7 @@ opentelemetry-api
 opentelemetry-sdk
 
 # Evaluation
-ragas
+ragas==0.2.7
 
 # Development / testing
 pytest

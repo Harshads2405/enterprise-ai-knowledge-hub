@@ -12,12 +12,12 @@ from langchain_core.messages import (
 retrieval_pipeline_module = MagicMock()
 retrieval_pipeline_module.retrieval_pipeline = MagicMock()
 
-sys.modules[
-    "app.services.retrieval.retrieval_pipeline"
-] = retrieval_pipeline_module
+sys.modules["app.services.retrieval.retrieval_pipeline"] = retrieval_pipeline_module
 
 from app.services.agents.graph import agent_graph
 from app.services.agents.tools import search_knowledge_base
+
+sys.modules.pop("app.services.retrieval.retrieval_pipeline", None)
 
 def test_agent_graph_builds():
     assert agent_graph is not None

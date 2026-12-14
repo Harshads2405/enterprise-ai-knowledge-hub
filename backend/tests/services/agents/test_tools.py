@@ -8,15 +8,15 @@ import pytest
 retrieval_pipeline_module = MagicMock()
 retrieval_pipeline_module.retrieval_pipeline = MagicMock()
 
-sys.modules[
-    "app.services.retrieval.retrieval_pipeline"
-] = retrieval_pipeline_module
+sys.modules["app.services.retrieval.retrieval_pipeline"] = retrieval_pipeline_module
 
 from app.services.agents.tools import (
     AGENT_TOOL_METADATA,
     query_database,
     search_knowledge_base,
 )
+
+sys.modules.pop("app.services.retrieval.retrieval_pipeline", None)
 
 def test_search_knowledge_base_is_langchain_tool():
     assert search_knowledge_base.name == "search_knowledge_base"

@@ -1,6 +1,8 @@
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000";
 
+import { getAuthHeaders } from "./auth";
+
 export type Citation = {
   document_id: number;
   document_title?: string;
@@ -55,6 +57,7 @@ async function requestJson<T>(
   credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...getAuthHeaders(),
     },
     body: JSON.stringify(body),
   });
@@ -103,6 +106,7 @@ export async function getConversations(
     `${API_BASE_URL}/api/v1/conversations`,
     {
       credentials: "include",
+      headers: getAuthHeaders(),
     },
   );
 
@@ -132,6 +136,7 @@ export async function getConversation(
     `${API_BASE_URL}/api/v1/conversations/${conversationId}`,
   {
     credentials: "include",
+    headers: getAuthHeaders(),
   },
 );
 
@@ -169,6 +174,7 @@ export async function getConversationMessages(
     `${API_BASE_URL}/api/v1/conversations/${conversationId}/messages`,
   {
     credentials: "include",
+    headers: getAuthHeaders(),
   },
 );
 

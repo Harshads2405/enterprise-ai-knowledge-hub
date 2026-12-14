@@ -8,15 +8,20 @@ type MessageListProps = {
   messages: Message[];
   isLoading: boolean;
   onFeedback: FeedbackHandler;
+  onPromptSelect?: (prompt: string) => void;
 };
 
 export default function MessageList({
   messages,
   isLoading,
   onFeedback,
+  onPromptSelect,
 }: MessageListProps) {
   // Empty chat state
-  if (messages.length === 0) {
+  const isNewConversation =
+    messages.length === 1 && messages[0]?.id === "welcome";
+
+  if (messages.length === 0 || isNewConversation) {
     return (
       <div className="chat-empty-state">
         <span className="chat-empty-eyebrow">
@@ -30,13 +35,28 @@ export default function MessageList({
           operations.
         </p>
 
-        <div
-          className="chat-empty-capabilities"
-          aria-label="Capabilities"
-        >
-          <span>Search</span>
-          <span>Understand</span>
-          <span>Act</span>
+        <div className="chat-empty-capabilities" aria-label="Capabilities">
+          <span>Search enterprise knowledge</span>
+          <span>Summarize documents</span>
+          <span>Answer with sources</span>
+        </div>
+
+        <div className="chat-suggested-prompts">
+          <p>Try a suggested prompt</p>
+          {[
+            "Summarize our most recent policy updates",
+            "What documents are available in the knowledge base?",
+            "Explain the employee leave approval process",
+          ].map((prompt) => (
+            <button
+              key={prompt}
+              type="button"
+              onClick={() => onPromptSelect?.(prompt)}
+              disabled={!onPromptSelect}
+            >
+              {prompt}
+            </button>
+          ))}
         </div>
       </div>
     );

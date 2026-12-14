@@ -11,9 +11,9 @@ Production-oriented AI engineering project based on the supplied project plan.
 - Infrastructure: Docker, Docker Compose, GitHub Actions
 - Observability: OpenTelemetry and LLM tracing/evaluation
 
-## Repository status
-This repository currently contains the complete project structure and configuration placeholders only.
-Application implementation will be added incrementally; no application code is included in this foundation package.
+## Runtime
+The backend is standardized on Python 3.11.x. Python 3.8 is not supported.
+Create the environment with the instructions in `VENV_SETUP.md`.
 
 ## Development phases
 1. Foundation

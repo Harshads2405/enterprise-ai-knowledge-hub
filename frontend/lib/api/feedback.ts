@@ -1,6 +1,8 @@
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000";
 
+import { getAuthHeaders } from "./auth";
+
 export type FeedbackRating = "positive" | "negative";
 
 export type CreateFeedbackRequest = {
@@ -26,6 +28,7 @@ export async function createFeedback(
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...getAuthHeaders(),
     },
     body: JSON.stringify(payload),
   });

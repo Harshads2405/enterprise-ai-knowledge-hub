@@ -49,4 +49,5 @@ backend/storage/
 frontend/tsconfig.tsbuildinfo
 
 .venv-agents/
+.venv-py38-backup/
 frontend/tsconfig.tsbuildinfo

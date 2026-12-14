@@ -264,7 +264,9 @@ export default function ChatPage() {
       const assistantMessage: Message = {
         id: `assistant-${response.message_id}`,
         role: "assistant",
-        content: response.answer,
+        content: response.should_clarify
+          ? response.clarification_question
+          : response.answer,
         sources: response.sources,
         messageId: response.message_id,
       };
@@ -333,6 +335,7 @@ export default function ChatPage() {
               messages={messages}
               isLoading={isLoading}
               onFeedback={handleFeedback}
+            onPromptSelect={setInput}
             />
 
             {error && (

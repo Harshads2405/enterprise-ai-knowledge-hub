@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 
 import {
   DocumentListItem,
@@ -11,6 +11,7 @@ import {
 import DocumentUploadForm from "@/components/documents/DocumentUploadForm";
 import DocumentTable from "@/components/documents/DocumentTable";
 import AppShell from "@/components/layout/AppShell";
+import Icon from "@/components/ui/Icon";
 
 const ALLOWED_EXTENSIONS = [".txt", ".pdf", ".docx"];
 
@@ -29,6 +30,18 @@ export default function DocumentsPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [uploadSuccess, setUploadSuccess] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const filteredDocuments = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return documents.filter((document) => {
+      const matchesSearch = !query || [document.title, document.source_name, document.source_type]
+        .some((value) => value.toLowerCase().includes(query));
+      const matchesStatus = statusFilter === "all" || document.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+  }, [documents, search, statusFilter]);
 
   async function loadDocuments() {
     setIsLoadingDocuments(true);
@@ -135,6 +148,10 @@ export default function DocumentsPage() {
                 Upload enterprise documents and monitor their indexing status.
               </p>
             </div>
+            <div className="documents-header-meta">
+              <span className="ui-badge ui-badge-info">Organization workspace</span>
+              <span>{documents.length} total documents</span>
+            </div>
           </header>
 
           <DocumentUploadForm
@@ -164,16 +181,22 @@ export default function DocumentsPage() {
                 </p>
               </div>
 
-              <button
-                type="button"
-                className="document-refresh-button"
-                onClick={() => void loadDocuments()}
-                disabled={isLoadingDocuments}
-              >
-                {isLoadingDocuments
-                  ? "Refreshing..."
-                  : "Refresh"}
-              </button>
+              <div className="documents-list-tools">
+                <label className="documents-search">
+                  <Icon name="search" width={16} height={16} />
+                  <span className="sr-only">Search documents</span>
+                  <input type="search" placeholder="Search documents" value={search} onChange={(event) => setSearch(event.target.value)} />
+                </label>
+                <select className="ui-select documents-status-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter documents by status">
+                  <option value="all">All statuses</option>
+                  <option value="processed">Processed</option>
+                  <option value="processing">Processing</option>
+                  <option value="failed">Failed</option>
+                </select>
+                <button type="button" className="document-refresh-button" onClick={() => void loadDocuments()} disabled={isLoadingDocuments}>
+                  {isLoadingDocuments ? "Refreshing..." : "Refresh"}
+                </button>
+              </div>
             </div>
 
             {documentsError && (
@@ -188,10 +211,16 @@ export default function DocumentsPage() {
               </div>
             ) : documents.length === 0 ? (
               <div className="documents-empty-state">
-                No documents have been uploaded yet.
+                <strong>No documents uploaded yet</strong>
+                <span>Upload a policy, handbook, or operating procedure to begin.</span>
+              </div>
+            ) : filteredDocuments.length === 0 ? (
+              <div className="documents-empty-state">
+                <strong>No matching documents</strong>
+                <span>Try a different search term or status filter.</span>
               </div>
             ) : (
-              <DocumentTable documents={documents} />
+              <DocumentTable documents={filteredDocuments} />
             )}
           </section>
         </div>

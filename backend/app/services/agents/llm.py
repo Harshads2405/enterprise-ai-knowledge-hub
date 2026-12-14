@@ -15,6 +15,12 @@ class AgentChatModel(BaseChatModel):
     """
 
     model_name: str = "agent-development-model"
+    callbacks: Any = None
+    verbose: bool = False
+    tags: Optional[List[str]] = None
+    metadata: dict = {}
+    cache: Any = None
+    rate_limiter: Any = None
 
     _bound_tools: Optional[List[BaseTool]] = None
 
@@ -36,7 +42,9 @@ class AgentChatModel(BaseChatModel):
         The adapter uses the bound tools to construct a deterministic
         tool call during this milestone.
         """
-        return self.model_copy(
+        # LangChain 0.2 uses Pydantic v1 models; `model_copy` belongs to
+        # Pydantic v2 and is unavailable in the project-compatible stack.
+        return self.copy(
             update={
                 "_bound_tools": list(tools),
             }

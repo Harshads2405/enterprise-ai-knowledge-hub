@@ -294,7 +294,9 @@ def build_agent_graph(checkpointer=agent_checkpointer):
     tool_node = ToolNode(AGENT_TOOLS)
     graph.add_node("tools", tool_node)
 
-    graph.add_node("tool_results", tool_result_node)
+    # Keep the node name distinct from the `tool_results` state key. Newer
+    # LangGraph versions reject node names that collide with state fields.
+    graph.add_node("tool_result_handler", tool_result_node)
 
     graph.add_edge(START, "agent")
 
@@ -316,8 +318,8 @@ def build_agent_graph(checkpointer=agent_checkpointer):
         },
     )
 
-    graph.add_edge("tools", "tool_results")
-    graph.add_edge("tool_results", "agent")
+    graph.add_edge("tools", "tool_result_handler")
+    graph.add_edge("tool_result_handler", "agent")
 
     return graph.compile(checkpointer=checkpointer)
 
