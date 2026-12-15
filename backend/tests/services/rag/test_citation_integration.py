@@ -10,6 +10,14 @@ from app.services.query_rewriting.query_rewriter_service import (
     query_rewriter_service,
 )
 from app.services.multi_query.multi_query_service import multi_query_service
+from app.services.context_compression.context_compressor import (
+    context_compressor,
+)
+from app.services.ambiguity.ambiguity_detector import ambiguity_detector
+from app.services.ambiguity.ambiguity_analysis_service import (
+    ambiguity_analysis_service,
+)
+from app.services.retrieval.retrieval_result import RetrievalResult
 
 
 @pytest.fixture(autouse=True)
@@ -56,7 +64,50 @@ def test_invalid_llm_citation_triggers_safe_fallback(monkeypatch):
     assert result.should_clarify is False
     assert len(result.sources) == 3
 
-def test_policy_modality_violation_triggers_safe_fallback():
+def test_policy_modality_violation_triggers_safe_fallback(monkeypatch):
+    from types import SimpleNamespace
+
+    source_content = (
+        "Employees should obtain manager approval before working remotely."
+    )
+    results = [
+        RetrievalResult(
+            chunk=SimpleNamespace(
+                id=index,
+                document_id=42,
+                chunk_index=index,
+                content=source_content,
+                chunk_metadata={},
+                document=SimpleNamespace(
+                    source_name="remote-work-policy.pdf",
+                ),
+            ),
+            retrieval_score=0.9,
+        )
+        for index in range(1, 4)
+    ]
+
+    monkeypatch.setattr(
+        rag_service,
+        "retrieve",
+        lambda **kwargs: results,
+    )
+    monkeypatch.setattr(
+        context_compressor,
+        "compress",
+        lambda **kwargs: results,
+    )
+    monkeypatch.setattr(
+        ambiguity_detector,
+        "has_explicit_topic",
+        lambda query: True,
+    )
+    monkeypatch.setattr(
+        ambiguity_analysis_service,
+        "analyze",
+        lambda **kwargs: SimpleNamespace(is_ambiguous=False),
+    )
+
     def fake_chat_with_metrics(prompt: str, model=None):
         return (
             "Remote work requires manager approval before an employee "
