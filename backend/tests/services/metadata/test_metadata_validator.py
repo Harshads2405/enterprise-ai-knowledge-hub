@@ -1,6 +1,6 @@
 import pytest
 
-from app.services.metadata.metadata_validator import (
+from app.services.ingestion.metadata_validator import (
     MetadataValidator,
 )
 

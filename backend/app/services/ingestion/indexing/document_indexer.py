@@ -4,7 +4,7 @@ from app.db.session import SessionLocal
 from app.models.document_chunk import DocumentChunk
 from app.services.embeddings.embedding_service import embedding_service
 from app.services.ingestion.document_unit import DocumentUnit
-from app.services.metadata.metadata_validator import (
+from app.services.ingestion.metadata_validator import (
     metadata_validator,
 )
 

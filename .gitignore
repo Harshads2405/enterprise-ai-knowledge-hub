@@ -50,4 +50,22 @@ frontend/tsconfig.tsbuildinfo
 
 .venv-agents/
 .venv-py38-backup/
+.venv311/
+
+# Local generated reports and experiment output
+agent-test-output.txt
+*-output.txt
+*-prompt-*.txt
+*-after-compression-*.txt
+security_*.txt
+*-retry*.txt
+*-baseline*.txt
+*-utf8*.txt
+
+# Evaluation artifacts generated locally
+backend/evaluation/results/*
+!backend/evaluation/results/.gitkeep
+
+# Accidental root-level Node lockfile; frontend owns its lockfile
+/package-lock.json
 frontend/tsconfig.tsbuildinfo
