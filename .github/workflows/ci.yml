@@ -56,6 +56,30 @@ jobs:
           psql --host=127.0.0.1 --username=postgres --dbname=enterprise_ai_test \
             --command="CREATE EXTENSION IF NOT EXISTS vector;"
           python -m alembic upgrade head
+          psql --host=127.0.0.1 --username=postgres --dbname=enterprise_ai_test <<'SQL'
+          INSERT INTO organizations (id, name, slug, created_at, updated_at)
+          VALUES (9, 'CI Test Organization', 'ci-test-organization', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+          ON CONFLICT (id) DO NOTHING;
+          INSERT INTO users (
+            id, organization_id, email, full_name, password_hash, role,
+            is_active, created_at, updated_at
+          )
+          VALUES (
+            9, 9, 'ci-test-user@example.test', 'CI Test User', 'not-used',
+            'admin', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+          )
+          ON CONFLICT (id) DO NOTHING;
+          SELECT setval(
+            pg_get_serial_sequence('organizations', 'id'),
+            GREATEST((SELECT MAX(id) FROM organizations), 1),
+            TRUE
+          );
+          SELECT setval(
+            pg_get_serial_sequence('users', 'id'),
+            GREATEST((SELECT MAX(id) FROM users), 1),
+            TRUE
+          );
+          SQL
       - name: Run backend tests
         run: python -m pytest -q
 
