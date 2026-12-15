@@ -1,0 +1,22 @@
+ENTERPRISE IT ACCESS CONTROL POLICY
+Policy owner: Information Technology and Security
+Version: 1.0
+Effective date: 2026-01-01
+
+1. Least privilege
+Access to company applications and information must be granted according to an employee's job responsibilities and business need. Employees must not request or use access that is unrelated to their role.
+
+2. Request process
+Managers must request access for employees through the approved access management workflow. The request should identify the employee, system, access level, business justification, and required duration.
+
+3. Approval and provisioning
+The system owner or designated approver must review the request. The IT team is responsible for provisioning approved access and recording the change. IT must not provision access without the required approval.
+
+4. Account security
+Employees must use their own authorized accounts, protect credentials, and follow multi-factor authentication requirements. Passwords and authentication tokens must not be shared with another person.
+
+5. Periodic review
+Access permissions should be reviewed periodically and when an employee changes role, transfers teams, or leaves the organization. Unnecessary access must be removed promptly.
+
+6. Violations
+Attempting to access systems or information without authorization may result in access removal, investigation, and disciplinary action according to applicable company rules.
