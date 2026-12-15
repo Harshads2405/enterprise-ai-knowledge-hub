@@ -35,6 +35,45 @@ def deterministic_search_queries(monkeypatch):
 
 
 def test_invalid_llm_citation_triggers_safe_fallback(monkeypatch):
+    from types import SimpleNamespace
+
+    source_content = (
+        "The IT security team investigates reported security incidents."
+    )
+    results = [
+        RetrievalResult(
+            chunk=SimpleNamespace(
+                id=index,
+                document_id=42,
+                chunk_index=index,
+                content=source_content,
+                chunk_metadata={},
+                document=SimpleNamespace(
+                    source_name="it-incident-response-policy.txt",
+                ),
+            ),
+            retrieval_score=0.9,
+        )
+        for index in range(1, 4)
+    ]
+
+    monkeypatch.setattr(rag_service, "retrieve", lambda **kwargs: results)
+    monkeypatch.setattr(
+        context_compressor,
+        "compress",
+        lambda **kwargs: results,
+    )
+    monkeypatch.setattr(
+        ambiguity_detector,
+        "has_explicit_topic",
+        lambda query: True,
+    )
+    monkeypatch.setattr(
+        ambiguity_analysis_service,
+        "analyze",
+        lambda **kwargs: SimpleNamespace(is_ambiguous=False),
+    )
+
     def fake_chat_with_metrics(prompt: str, model=None):
         return (
             "The IT security team investigates reported security incidents. "
@@ -62,7 +101,7 @@ def test_invalid_llm_citation_triggers_safe_fallback(monkeypatch):
     )
 
     assert result.should_clarify is False
-    assert len(result.sources) == 3
+    assert len(result.sources) == 0
 
 def test_policy_modality_violation_triggers_safe_fallback(monkeypatch):
     from types import SimpleNamespace
@@ -135,7 +174,7 @@ def test_policy_modality_violation_triggers_safe_fallback(monkeypatch):
     )
 
     assert result.should_clarify is False
-    assert len(result.sources) == 3
+    assert len(result.sources) == 1
 
 def test_rejects_citation_to_chunk_removed_by_compression(monkeypatch):
     from types import SimpleNamespace

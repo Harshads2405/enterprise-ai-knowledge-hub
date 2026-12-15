@@ -1,0 +1,22 @@
+ENTERPRISE IT INCIDENT RESPONSE POLICY
+Policy owner: Information Security
+Version: 1.0
+Effective date: 2026-01-01
+
+1. Reporting duty
+Employees must report suspected security incidents to the IT security team as soon as possible. Employees should not wait for complete proof before reporting a reasonable suspicion.
+
+2. Examples
+Security incidents may include unauthorized access, suspected data exposure, malware activity, phishing, a lost company device, or a compromised account.
+
+3. Report content
+Employees should provide the time discovered, systems or data involved, relevant messages or indicators, actions already taken, and a method for follow-up. Employees must preserve relevant evidence and should not delete suspicious messages unless instructed by Security.
+
+4. Investigation
+The IT security team is responsible for investigating reported incidents, assessing impact, coordinating containment, and escalating material events according to the incident response procedure.
+
+5. Employee actions
+Employees must follow instructions from the IT security team during an incident. They should not publicly discuss an incident, contact an external party, or perform destructive remediation without authorization.
+
+6. Documentation and closure
+Incident response activities should be documented. Security records should include the timeline, decisions, affected assets, containment actions, recovery actions, and follow-up improvements.

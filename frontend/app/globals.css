@@ -335,22 +335,9 @@ a {
   font-size: 11px;
 }
 
-.source-item-score {
-  align-self: flex-start;
+.source-item-context {
   color: var(--muted);
   font-size: 11px;
-}
-
-.source-item-chunk {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.source-item-scores {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 2px;
 }
 
 /* =========================================================

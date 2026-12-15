@@ -9,10 +9,20 @@ class CitationBuilder:
     def build(
         self,
         results: List[RetrievalResult],
+        source_numbers: List[int] | None = None,
     ) -> List[Citation]:
         citations = []
 
-        for result in results:
+        selected_results = results
+
+        if source_numbers:
+            selected_results = [
+                result
+                for index, result in enumerate(results, start=1)
+                if index in source_numbers
+            ]
+
+        for result in selected_results:
             chunk: DocumentChunk = result.chunk
 
             source_name = (

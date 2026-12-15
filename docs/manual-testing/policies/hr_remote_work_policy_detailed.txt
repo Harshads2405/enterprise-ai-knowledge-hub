@@ -1,0 +1,22 @@
+ENTERPRISE REMOTE WORK POLICY
+Policy owner: Human Resources and Operations
+Version: 1.0
+Effective date: 2026-01-01
+
+1. Eligibility
+Employees may work remotely when their role, performance, security requirements, and business needs permit remote work. Remote work is not an automatic employee entitlement.
+
+2. Request and approval
+Employees must submit a remote work request through the approved remote work workflow before working remotely. The request should identify the proposed date, work location, availability, and any operational considerations. The reporting manager must approve the request before the employee begins remote work.
+
+3. Manager review
+Managers should consider customer commitments, team collaboration, workload, performance, data sensitivity, and required on-site activities. Approval for one date or arrangement does not automatically approve future requests.
+
+4. Working standards
+Employees working remotely must remain available during agreed working hours, attend scheduled meetings, protect company information, and maintain the same performance and communication standards expected in the workplace.
+
+5. Security
+Employees must use approved devices, secure networks, multi-factor authentication where required, and company-approved applications. Company information must not be stored on personal devices or shared with unauthorized people.
+
+6. Changes and exceptions
+Managers may require an employee to work on-site when business requirements change. Exceptions must be documented and approved by the relevant manager and HR or Operations when required.

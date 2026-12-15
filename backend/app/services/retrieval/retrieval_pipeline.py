@@ -1,11 +1,13 @@
 
 from typing import List, Optional
+import re
 
 from app.services.embeddings.embedding_service import embedding_service
 from app.core.organization import validate_organization_id
 from app.services.retrieval.vector_search import vector_search
 from app.services.retrieval.retrieval_result import RetrievalResult
 from app.services.retrieval.reranker_service import reranker_service
+from app.core.config import settings
 
 
 class RetrievalPipeline:
@@ -137,7 +139,42 @@ class RetrievalPipeline:
             reverse=True,
         )
 
-        return results[:limit]
+        filtered_results = []
+        seen_evidence = set()
+
+        for result in results:
+            score = result.best_reranker_score
+
+            if (
+                score is not None
+                and score < settings.rag_min_reranker_score
+            ):
+                continue
+
+            chunk = result.chunk
+            document = getattr(chunk, "document", None)
+            content = re.sub(
+                r"\s+",
+                " ",
+                (getattr(chunk, "content", "") or "").strip().lower(),
+            )
+            source_name = (
+                getattr(document, "source_name", "")
+                or ""
+            ).strip().lower()
+            evidence_key = (getattr(chunk, "chunk_index", None), content)
+
+            if (content or source_name) and evidence_key in seen_evidence:
+                continue
+
+            if content or source_name:
+                seen_evidence.add(evidence_key)
+            filtered_results.append(result)
+
+            if len(filtered_results) >= limit:
+                break
+
+        return filtered_results
 
 
 retrieval_pipeline = RetrievalPipeline()

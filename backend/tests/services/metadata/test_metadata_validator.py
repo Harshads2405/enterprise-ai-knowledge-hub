@@ -58,6 +58,21 @@ def test_validate_rejects_invalid_access_level():
         validator.validate(metadata)
 
 
+def test_validate_accepts_all_access_level():
+    validator = MetadataValidator()
+
+    result = validator.validate(
+        {
+            "department": "HR",
+            "document_type": "policy",
+            "version": "1.0",
+            "access_level": "All",
+        }
+    )
+
+    assert result["access_level"] == "all"
+
+
 def test_validate_removes_none_values():
     validator = MetadataValidator()
 

@@ -1,5 +1,6 @@
 
 from pathlib import Path
+import logging
 from typing import Optional
 from uuid import uuid4
 
@@ -14,6 +15,8 @@ from app.services.document_service import document_service
 from app.services.ingestion.ingestion_service import ingestion_service
 from app.services.ingestion.file_validator import file_validator
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/api/v1/documents",
@@ -121,6 +124,13 @@ def upload_document(
 
     except Exception as error:
         db.rollback()
+
+        logger.exception(
+            "Document ingestion failed for filename=%s, user_id=%s, organization_id=%s",
+            file.filename,
+            current_user.id,
+            current_user.organization_id,
+        )
 
         # Attempt cleanup regardless of the exception type.
         try:

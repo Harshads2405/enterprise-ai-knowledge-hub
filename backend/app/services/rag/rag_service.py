@@ -257,6 +257,15 @@ class RAGService:
             access_level=access_level,
         )
 
+        if not results:
+            return RAGResponse(
+                answer=(
+                    "I don't have enough information in the provided "
+                    "knowledge base to answer that."
+                ),
+                sources=[],
+            )
+
         explicit_topic = (
             ambiguity_detector.has_explicit_topic(
                 question
@@ -319,17 +328,25 @@ class RAGService:
             },
         )
 
+        answer = citation_validator.normalize(answer)
+
         citation_validation = citation_validator.validate(
             answer=answer,
             results=compressed_results,
         )
+        citations = []
 
         if not citation_validation.is_valid:
             answer = (
                 "I couldn't safely verify the source citations for this answer. "
                 "Please try the question again."
             )
+            citations = []
         else:
+            citations = citation_builder.build(
+                compressed_results,
+                source_numbers=citation_validation.cited_source_numbers,
+            )
             policy_validation = policy_modality_validator.validate(
                 answer=answer,
                 results=compressed_results,
@@ -340,8 +357,6 @@ class RAGService:
                     "I couldn't safely verify the policy requirements "
                     "in this answer. Please try the question again."
                 )
-
-        citations = citation_builder.build(compressed_results)
 
         return RAGResponse(
             answer=answer,
