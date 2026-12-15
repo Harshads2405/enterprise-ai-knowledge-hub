@@ -20,6 +20,18 @@ class CitationValidationResult:
 
 class CitationValidator:
     CITATION_PATTERN = re.compile(r"\[Source\s+(\d+)\]", re.IGNORECASE)
+    CITATION_GROUP_PATTERN = re.compile(
+        r"[\[【]\s*((?:Source\s*)?\d+(?:\s*,\s*(?:Source\s*)?\d+)*)\s*[\]】]",
+        re.IGNORECASE,
+    )
+
+    def normalize(self, answer: str) -> str:
+        """Normalize model citation variants to the API's canonical format."""
+        def replace_group(match: re.Match[str]) -> str:
+            numbers = re.findall(r"\d+", match.group(1))
+            return " ".join(f"[Source {number}]" for number in numbers)
+
+        return self.CITATION_GROUP_PATTERN.sub(replace_group, answer)
 
     def validate(
         self,

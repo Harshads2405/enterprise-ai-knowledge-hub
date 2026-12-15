@@ -28,6 +28,7 @@ class Settings(BaseSettings):
 
     rag_candidate_limit: int = 5
     rag_top_k: int = 3
+    rag_min_reranker_score: float = 0.0
     evaluation_organization_id: Optional[int] = None
 
     model_config = SettingsConfigDict(

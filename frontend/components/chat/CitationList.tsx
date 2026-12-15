@@ -33,26 +33,9 @@ export default function CitationList({
               )}
           </div>
 
-          {source.chunk_index !== undefined && (
-            <span className="source-item-chunk">
-              Chunk {source.chunk_index}
-            </span>
-          )}
-
-          <div className="source-item-scores">
-            {source.retrieval_score !== undefined && (
-              <span className="source-item-score">
-                Retrieval: {source.retrieval_score.toFixed(2)}
-              </span>
-            )}
-
-            {source.reranker_score !== undefined &&
-              source.reranker_score !== null && (
-                <span className="source-item-score">
-                  Reranker: {source.reranker_score.toFixed(2)}
-                </span>
-              )}
-          </div>
+          <span className="source-item-context">
+            Verified knowledge-base source
+          </span>
         </div>
       ))}
     </div>

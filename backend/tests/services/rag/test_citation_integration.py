@@ -62,7 +62,7 @@ def test_invalid_llm_citation_triggers_safe_fallback(monkeypatch):
     )
 
     assert result.should_clarify is False
-    assert len(result.sources) == 3
+    assert len(result.sources) == 0
 
 def test_policy_modality_violation_triggers_safe_fallback(monkeypatch):
     from types import SimpleNamespace
@@ -135,7 +135,7 @@ def test_policy_modality_violation_triggers_safe_fallback(monkeypatch):
     )
 
     assert result.should_clarify is False
-    assert len(result.sources) == 3
+    assert len(result.sources) == 1
 
 def test_rejects_citation_to_chunk_removed_by_compression(monkeypatch):
     from types import SimpleNamespace
