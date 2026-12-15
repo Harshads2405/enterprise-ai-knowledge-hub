@@ -10,6 +10,7 @@ class MetadataValidator:
     }
 
     ALLOWED_ACCESS_LEVELS = {
+        "all",
         "public",
         "internal",
         "confidential",
