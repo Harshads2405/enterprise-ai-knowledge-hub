@@ -9,11 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Non-secret values used only for deterministic unit-test collection/execution.
-      DATABASE_URL: sqlite:///:memory:
-      REDIS_URL: redis://localhost:6379/0
-      GROQ_API_KEY: ci-test-key
-      JWT_SECRET_KEY: ci-test-jwt-secret-key-with-at-least-32-characters
-      LLM_MODE: mock
+      DATABASE_URL: "sqlite:///:memory:"
+      REDIS_URL: "redis://localhost:6379/0"
+      GROQ_API_KEY: "ci-test-key"
+      JWT_SECRET_KEY: "ci-test-jwt-secret-key-with-at-least-32-characters"
+      LLM_MODE: "mock"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
