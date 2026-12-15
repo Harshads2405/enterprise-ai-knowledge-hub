@@ -7,9 +7,32 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: enterprise_ai_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d enterprise_ai_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
       # Non-secret values used only for deterministic unit-test collection/execution.
-      DATABASE_URL: "sqlite:///:memory:"
+      DATABASE_URL: "postgresql+psycopg://postgres:postgres@localhost:5432/enterprise_ai_test"
       REDIS_URL: "redis://localhost:6379/0"
       GROQ_API_KEY: "ci-test-key"
       JWT_SECRET_KEY: "ci-test-jwt-secret-key-with-at-least-32-characters"
@@ -26,6 +49,13 @@ jobs:
           python -m pip install -r requirements-dev.txt
       - name: Verify Python version
         run: python -c "import sys; assert sys.version_info[:2] == (3, 11)"
+      - name: Prepare test database
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql --host=127.0.0.1 --username=postgres --dbname=enterprise_ai_test \
+            --command="CREATE EXTENSION IF NOT EXISTS vector;"
+          python -m alembic upgrade head
       - name: Run backend tests
         run: python -m pytest -q
 
